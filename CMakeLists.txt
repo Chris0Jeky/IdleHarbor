@@ -153,4 +153,5 @@ if(IDLEHARBOR_BUILD_TESTS)
   add_test(NAME foundation COMMAND idleharbor_foundation_tests)
 
   include(tests/application_status.cmake)
+  include(tests/application_combo.cmake)
 endif()

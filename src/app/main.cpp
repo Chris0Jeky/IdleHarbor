@@ -507,6 +507,12 @@ class Application final {
     }
 
     void HandleCommand(const CommandLineOptions& options) {
+        // Issue #56: complete the user's open combo gesture before CLI work.
+        // Closing delivers closeup synchronously; pending profile defaults must
+        // commit before CLI overrides or RefreshControls overwrites the pending
+        // native selection. Closed-list/empty-queue is a no-op.
+        CloseOpenComboBoxLists();
+        ApplyQueuedComboBoxSelection();
         const bool restart_for_overrides = session_active_ && HasRuntimeOverrides(options);
         const bool automatic_start_blocked =
             !settings_load_warnings_.empty() &&

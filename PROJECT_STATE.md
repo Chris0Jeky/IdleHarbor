@@ -106,7 +106,11 @@ main.cpp numeric/enum helper coverage and addresses #42/#46 status consistency.
 See [status contracts](docs/STATUS-SURFACES.md) for the native-control/API-double
 boundary. #86 retains visible cleanup-failure presentation: #112 repairs the
 low-level power object's state and bool result, not every UI caller of void Clear.
-#55/#56 still need focus/combo interaction proof.
+#56's forwarded-command combo loss is repaired at the HandleCommand entry (close open
+lists, then commit the queued selection before CLI overrides); a dedicated hidden-native
+combo regression target covers pending profile/motion/power commit, explicit-override
+precedence, closed-list drain, no-op, cancelled-closeup and Start ordering. #55 still
+needs focus/combo interaction proof.
 
 #37 concerns ownership across known-folder relocation. #49/#50/#59 concern
 capture quoting, corner privacy and harness cleanup. #70's serialization issue is

@@ -49,6 +49,10 @@ where practical.
   that `--config` requires a value instead of using `--start` as the configuration path. The parser
   retains the following command in its result, including Stop for `--interval --stop`; the
   application still rejects the errored invocation without executing that command.
+- A forwarded command now completes an open profile/motion/power gesture before applying itself:
+  the open list is closed and the pending native selection is committed before CLI overrides and
+  the control refresh, so a dropped selection is no longer overwritten. Explicit CLI values still
+  win over committed profile defaults.
 
 ### Distribution
 
