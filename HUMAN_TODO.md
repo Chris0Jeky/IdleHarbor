@@ -31,3 +31,11 @@ verification.
   which the owner does not control) and submit the sitemap URL there. The HTML-file verification
   method works: drop the file Google gives you into `docs/` and merge. This needs the owner's Google
   account and cannot be started from the repository.
+
+## Owner inbox
+
+Generated from the agent-hq decision inbox, the only source for these items. Answer in the estate cockpit or in chat; agents regenerate the list with `py -3 scripts/decisions.py render --write <this file> --repo <id>` in agent-hq, never by hand.
+
+<!-- owner-inbox:begin (generated from agent-hq decisions; do not edit) -->
+No open owner decisions in the agent-hq inbox for this repository.
+<!-- owner-inbox:end -->
