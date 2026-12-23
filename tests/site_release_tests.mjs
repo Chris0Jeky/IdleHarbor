@@ -65,20 +65,23 @@ test('site and README download names match the packaging scripts', () => {
   assert.equal(validateDownloadNames(html, version), version);
   assert.match(validateDownloadNames(readme), /^\d+\.\d+\.\d+$/);
 });
-for (const [label, page] of [['site', html], ['README', readme]]) {
+// A release bumps the README before the site, so each page is checked against its own version.
+for (const [label, page] of [['site', html], ['README', readme], ['README of the next release', readme.replaceAll(version, next)]]) {
+  const own = label === 'site' ? version : validateDownloadNames(page);
+  const own_arm64 = `IdleHarbor-${own}-windows-arm64-portable.zip`;
   const mutate = (from, to) => {
     const changed = page.replaceAll(from, to);
     assert.notEqual(changed, page, 'Fixture mutation must change the source.');
     return () => validateDownloadNames(changed, label === 'site' ? version : undefined);
   };
   test(`reject a ${label} archive name the packaging script does not produce`, () => {
-    assert.throws(mutate(arm64, `IdleHarbor-${version}-win-arm64.zip`), /not an asset|does not publish/);
+    assert.throws(mutate(own_arm64, `IdleHarbor-${own}-win-arm64.zip`), /not an asset|does not publish/);
   });
   test(`reject a ${label} download link into another release`, () => {
-    assert.throws(mutate(`download/v${version}/${arm64}`, `download/v${next}/${arm64}`), /points at release/);
+    assert.throws(mutate(`download/v${own}/${own_arm64}`, `download/v99.0.0/${own_arm64}`), /points at release/);
   });
   test(`reject a ${label} with no checksum file link`, () => {
-    assert.throws(mutate(`download/v${version}/SHA256SUMS.txt`, 'tag/removed'), /Missing a direct download link/);
+    assert.throws(mutate(`download/v${own}/SHA256SUMS.txt`, 'tag/removed'), /Missing a direct download link/);
   });
 }
 

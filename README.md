@@ -27,7 +27,7 @@ Read **Settings > System > About > System type**. There is no 32-bit build.
 
 1. **Check it.** Compare `Get-FileHash <file> -Algorithm SHA256` with that file's line in [`SHA256SUMS.txt`](https://github.com/Chris0Jeky/IdleHarbor/releases/download/v0.2.0/SHA256SUMS.txt).
 2. **Portable (start here).** Extract all, then run `IdleHarbor.exe`. The app is unsigned, so Windows may say "Windows protected your PC". If the hash matched, choose **More info**, then **Run anyway**. The window opens at **Stopped: ready** with a notification-area icon.
-3. **Installed instead.** There is no separate setup program. In the extracted folder run `.\install.cmd -NoLaunch` (without `-NoLaunch` it also starts a session). Windows' default PowerShell settings refuse the script; if yours do, use it portable.
+3. **Installed instead.** There is no separate setup program. In the folder that holds `install.cmd`, run `.\install.cmd -NoLaunch` (without `-NoLaunch` it also starts a session). Windows' default PowerShell settings refuse the script; if yours do, use it portable.
 
 ## What it is
 
