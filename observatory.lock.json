@@ -1,11 +1,11 @@
 {
   "version": "0.1.0",
-  "sdk": "3.3.1",
+  "sdk": "3.3.2",
   "source": "Chris0Jeky/Pulseboard:observatory",
   "installs": {
     "docs/pulseboard.js": {
       "project": "idleharbor",
-      "sha256": "f9758f48ca3b3d9104f0db05773f6c2f0d50f1c51cf0149e5dfaaa0c418bcf43"
+      "sha256": "12c7a05af25b29f488bb88ddd0cb15a1c9b683af11c6c1cf360acaa9d252a1f4"
     }
   }
 }
