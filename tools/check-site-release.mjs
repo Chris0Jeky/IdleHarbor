@@ -46,11 +46,53 @@ export function validateSiteRelease(source) {
   return version;
 }
 
+const repoFile = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+
+/** The names a release publishes, read from the scripts that create them. */
+export function releaseAssetNames(version) {
+  const template = exactlyOne([...repoFile('packaging/New-ReleasePackage.ps1').matchAll(/\$packageName = "([^"]+)"/g)], 'package name template')[1];
+  const architectures = [...repoFile('.github/workflows/release.yml').matchAll(/^\s*- arch: (\w+)\s*$/gm)].map(match => match[1]);
+  if (architectures.length === 0) throw new Error('The release workflow lists no architectures.');
+  const checksums = exactlyOne([...repoFile('packaging/New-Checksums.ps1').matchAll(/Join-Path \$InputDirectory '([^']+)'/g)], 'checksum file name')[1];
+  return {
+    archives: architectures.map(arch => `${template.replace('$Version', version).replace('$Architecture', arch)}.zip`),
+    checksums,
+  };
+}
+
+/**
+ * Every archive name and direct download link in a page belongs to one release and is a name the
+ * packaging scripts produce, and every published architecture plus the checksum file is linked.
+ * Without `version`, the page's first direct link names it (README is updated before the site is).
+ */
+export function validateDownloadNames(source, version) {
+  const text = source.replace(/<!--[\s\S]*?-->/g, '');
+  const links = [...text.matchAll(/releases\/download\/([^/"')\s]+)\/([^"')\s<>]+)/g)];
+  const release = version ?? /^v(\d+\.\d+\.\d+)$/.exec(links[0]?.[1] ?? '')?.[1];
+  if (!release) throw new Error('No direct release download link names a release.');
+  const { archives, checksums } = releaseAssetNames(release);
+  for (const [name] of text.matchAll(/IdleHarbor-[\w.-]*?\.zip/g)) {
+    if (!archives.includes(name)) throw new Error(`${name} is not an asset of release v${release}.`);
+  }
+  for (const [, tag, name] of links) {
+    if (tag !== `v${release}`) throw new Error(`Download link for ${name} points at release ${tag}, not v${release}.`);
+    if (![...archives, checksums].includes(name)) throw new Error(`Download link names ${name}, which release v${release} does not publish.`);
+  }
+  for (const name of [...archives, checksums]) {
+    if (!links.some(link => link[2] === name)) throw new Error(`Missing a direct download link for ${name}.`);
+  }
+  return release;
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     const path = process.argv[2] ?? new URL('../docs/index.html', import.meta.url);
-    const version = validateSiteRelease(readFileSync(path, 'utf8'));
+    const html = readFileSync(path, 'utf8');
+    const version = validateSiteRelease(html);
     console.log(`Site release contract passed: six references agree on v${version}.`);
+    validateDownloadNames(html, version);
+    const readme = validateDownloadNames(repoFile('README.md'));
+    console.log(`Download names passed: site links v${version}, README links v${readme}.`);
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;

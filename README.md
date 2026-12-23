@@ -1,8 +1,12 @@
 # IdleHarbor
 
-<p align="center"><img src="docs/assets/idleharbor-loop.svg" alt="IdleHarbor workflow, animated" width="100%"></p>
-
 A native Windows utility that keeps a session awake with bounded pointer motion, a Windows power request, or both, and always leaves the status and the stop path visible.
+
+<p align="center">
+  <img src="docs/assets/idleharbor-running.png"
+       alt="The IdleHarbor v0.2.0 window with status Running, profile long-task, motion Off, keep awake set to System sleep, and a Stop button"
+       width="594">
+</p>
 
 [![CI](https://github.com/Chris0Jeky/IdleHarbor/actions/workflows/ci.yml/badge.svg)](https://github.com/Chris0Jeky/IdleHarbor/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/Chris0Jeky/IdleHarbor/actions/workflows/codeql.yml/badge.svg)](https://github.com/Chris0Jeky/IdleHarbor/actions/workflows/codeql.yml)
@@ -12,7 +16,18 @@ A native Windows utility that keeps a session awake with bounded pointer motion,
 **[Project site](https://chris0jeky.github.io/IdleHarbor/)** ·
 **[v0.2.0 release](https://github.com/Chris0Jeky/IdleHarbor/releases/tag/v0.2.0)**
 
-![IdleHarbor social preview](docs/assets/idleharbor-social.png)
+## Which file do I download?
+
+Read **Settings > System > About > System type**. There is no 32-bit build.
+
+| System type says | Download (v0.2.0) |
+| --- | --- |
+| 64-bit operating system, x64-based processor (most PCs) | [`IdleHarbor-0.2.0-windows-x64-portable.zip`](https://github.com/Chris0Jeky/IdleHarbor/releases/download/v0.2.0/IdleHarbor-0.2.0-windows-x64-portable.zip) |
+| 64-bit operating system, ARM-based processor | [`IdleHarbor-0.2.0-windows-arm64-portable.zip`](https://github.com/Chris0Jeky/IdleHarbor/releases/download/v0.2.0/IdleHarbor-0.2.0-windows-arm64-portable.zip) |
+
+1. **Check it.** Compare `Get-FileHash <file> -Algorithm SHA256` with that file's line in [`SHA256SUMS.txt`](https://github.com/Chris0Jeky/IdleHarbor/releases/download/v0.2.0/SHA256SUMS.txt).
+2. **Portable (start here).** Extract all, then run `IdleHarbor.exe`. The app is unsigned, so Windows may say "Windows protected your PC". If the hash matched, choose **More info**, then **Run anyway**. The window opens at **Stopped: ready** with a notification-area icon.
+3. **Installed instead.** There is no separate setup program. In the folder that holds `install.cmd`, run `.\install.cmd -NoLaunch` (without `-NoLaunch` it also starts a session). Windows' default PowerShell settings refuse the script; if yours do, use it portable.
 
 ## What it is
 
@@ -20,7 +35,9 @@ IdleHarbor is a small C++20/Win32 program for work sessions that legitimately ne
 
 It is not a hidden presence tool. The window, tray icon, status reason, and Stop control stay available. Injected input is tagged so IdleHarbor's own hooks ignore it; other software can still detect, block, log, or ignore it. The desktop app has no network client and no telemetry. The public website is a separate static site and is the only place the Pulseboard SDK runs.
 
-The screenshots below are captures of the published `v0.2.0` x64 binary at 200% display scaling, checked by [`docs/assets/capture-manifest.json`](docs/assets/capture-manifest.json). They are not mocks. `main` has since moved to a compact, duration-first window (see [Status and roadmap](#status-and-roadmap)); those source changes are not in the published archives or in these images.
+<p align="center"><img src="docs/assets/idleharbor-loop.svg" alt="IdleHarbor workflow, animated" width="100%"></p>
+
+The screenshots on this page are captures of the published `v0.2.0` x64 binary at 200% display scaling, checked by [`docs/assets/capture-manifest.json`](docs/assets/capture-manifest.json). They are not mocks. `main` has since moved to a compact, duration-first window (see [Status and roadmap](#status-and-roadmap)); those source changes are not in the published archives or in these images.
 
 <p align="center">
   <img src="docs/assets/idleharbor-window.png"
@@ -28,9 +45,11 @@ The screenshots below are captures of the published `v0.2.0` x64 binary at 200% 
        width="594">
 </p>
 
-| Running | Paused |
-| --- | --- |
-| <img src="docs/assets/idleharbor-running.png" alt="Published v0.2.0 running a motion-free Windows keep-awake session" width="594"> | <img src="docs/assets/idleharbor-paused.png" alt="Published v0.2.0 paused because the current time is outside configured active hours" width="594"> |
+<p align="center">
+  <img src="docs/assets/idleharbor-paused.png"
+       alt="Published v0.2.0 paused because the current time is outside configured active hours"
+       width="594">
+</p>
 
 <p align="center">
   <img src="docs/assets/idleharbor-viewport.png"
@@ -149,12 +168,7 @@ Packaging checks, from the repo root:
 
 CMake registers seventeen CTest targets (`core`, `core_contracts`, `power_request`, `input_monitor_lifecycle`, `command_line`, `command_line_values`, `settings_store`, `window_layout`, `motion_math`, `system_snapshot`, `foundation`, `session_controls`, `session_commands`, `session_toolkit`, `session_menu_race`, `application_status`, `compact_ui`). Each test is a `main()` with a local `CHECK` macro. There is no test framework.
 
-To run a published build instead of compiling:
-
-1. Download the ZIP that matches the PC from the [v0.2.0 release](https://github.com/Chris0Jeky/IdleHarbor/releases/tag/v0.2.0): [`IdleHarbor-0.2.0-windows-x64-portable.zip`](https://github.com/Chris0Jeky/IdleHarbor/releases/download/v0.2.0/IdleHarbor-0.2.0-windows-x64-portable.zip) or [`IdleHarbor-0.2.0-windows-arm64-portable.zip`](https://github.com/Chris0Jeky/IdleHarbor/releases/download/v0.2.0/IdleHarbor-0.2.0-windows-arm64-portable.zip).
-2. Check the ZIP against `SHA256SUMS.txt` on that release, then extract it.
-3. Run `IdleHarbor.exe`. Confirm the status says Stopped, pick a profile and a duration, then press Start.
-4. Stop with the button, the tray menu, or Ctrl+Alt+Shift+F12.
+To run a published build instead of compiling, see [Which file do I download?](#which-file-do-i-download). Then confirm the status says Stopped, pick a profile and a duration, press Start, and stop with the button, the tray menu, or Ctrl+Alt+Shift+F12.
 
 `install.ps1 -Startup None` adds a per-user Start Menu launcher and does not start at logon. Automatic startup is a separate, explicit step (`install.ps1 -Startup TaskScheduler`), and only where policy allows it. Details are in [`packaging/README.md`](packaging/README.md).
 

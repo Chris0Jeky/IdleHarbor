@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { validateSiteRelease } from '../tools/check-site-release.mjs';
+import vm from 'node:vm';
+import { releaseAssetNames, validateDownloadNames, validateSiteRelease } from '../tools/check-site-release.mjs';
 
 const html = readFileSync(new URL('../docs/index.html', import.meta.url), 'utf8');
 const version = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])
@@ -52,6 +53,75 @@ test('reject duplicate download buttons instead of accepting the first', () => {
 });
 test('ignore commented-out release examples', () => {
   assert.equal(validateSiteRelease(html + '\n<!-- Get-FileHash .\\IdleHarbor-9.8.7-windows-x64-portable.zip -->'), version);
+});
+const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+const x64 = `IdleHarbor-${version}-windows-x64-portable.zip`;
+const arm64 = `IdleHarbor-${version}-windows-arm64-portable.zip`;
+
+test('the packaging scripts name the listed assets', () => {
+  assert.deepEqual(releaseAssetNames(version), { archives: [x64, arm64], checksums: 'SHA256SUMS.txt' });
+});
+test('site and README download names match the packaging scripts', () => {
+  assert.equal(validateDownloadNames(html, version), version);
+  assert.match(validateDownloadNames(readme), /^\d+\.\d+\.\d+$/);
+});
+// The name check alone would pass if the two links were swapped, so tie each link to the words a visitor chooses by.
+const architectureLinks = {
+  site: /based processor<\/q>\.<\/p>\s*<p><a [^>]*href="([^"]+)"[^>]*>Download for (x64|ARM64)<\/a>/g,
+  README: /^\| 64-bit operating system, (x64|ARM)-based processor[^|]*\| \[`[^`]+`\]\(([^)]+)\)/gm,
+};
+for (const [label, page] of [['site', html], ['README', readme]]) {
+  test(`each ${label} architecture links its own archive`, () => {
+    const own = label === 'site' ? version : validateDownloadNames(page);
+    const found = Object.fromEntries([...page.matchAll(architectureLinks[label])].map(([, a, b]) => label === 'site' ? [b, a] : [a, b]));
+    const base = `https://github.com/Chris0Jeky/IdleHarbor/releases/download/v${own}/IdleHarbor-${own}-windows-`;
+    assert.deepEqual(found, { x64: `${base}x64-portable.zip`, [label === 'site' ? 'ARM64' : 'ARM']: `${base}arm64-portable.zip` });
+  });
+}
+// A release bumps the README before the site, so each page is checked against its own version.
+for (const [label, page] of [['site', html], ['README', readme], ['README of the next release', readme.replaceAll(version, next)]]) {
+  const own = label === 'site' ? version : validateDownloadNames(page);
+  const own_arm64 = `IdleHarbor-${own}-windows-arm64-portable.zip`;
+  const mutate = (from, to) => {
+    const changed = page.replaceAll(from, to);
+    assert.notEqual(changed, page, 'Fixture mutation must change the source.');
+    return () => validateDownloadNames(changed, label === 'site' ? version : undefined);
+  };
+  test(`reject a ${label} archive name the packaging script does not produce`, () => {
+    assert.throws(mutate(own_arm64, `IdleHarbor-${own}-win-arm64.zip`), /not an asset|does not publish/);
+  });
+  test(`reject a ${label} download link into another release`, () => {
+    assert.throws(mutate(`download/v${own}/${own_arm64}`, `download/v99.0.0/${own_arm64}`), /points at release/);
+  });
+  test(`reject a ${label} with no checksum file link`, () => {
+    assert.throws(mutate(`download/v${own}/SHA256SUMS.txt`, 'tag/removed'), /Missing a direct download link/);
+  });
+}
+
+function runSiteScript(page) {
+  const fileLinks = [...page.matchAll(/<a [^>]*href="([^"]+)"[^>]*\sdata-release-file[\s>]/g)].map(([, href]) => {
+    const link = { href, getAttribute: () => link.href, setAttribute: (_, value) => { link.href = value; } };
+    return link;
+  });
+  const blocks = [...page.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => ({ textContent: m[1] }));
+  const context = { document: { readyState: 'complete', addEventListener() {}, querySelectorAll: selector =>
+    selector === 'a[data-release-file]' ? fileLinks : selector === 'script[type="application/ld+json"]' ? blocks : [] } };
+  context.window = context;
+  vm.runInNewContext(readFileSync(new URL('../docs/site.js', import.meta.url), 'utf8'), context);
+  return fileLinks.map(link => link.href);
+}
+const latest = 'https://github.com/Chris0Jeky/IdleHarbor/releases/latest';
+
+test('the site script leaves direct file links alone when they match the advertised release', () => {
+  const hrefs = runSiteScript(html);
+  assert.equal(hrefs.length, 3);
+  for (const href of hrefs) assert.ok(href.includes(`/releases/download/v${version}/`), href);
+});
+test('direct file links fall back to the releases page without release metadata', () => {
+  assert.deepEqual(runSiteScript(change(/"softwareVersion":/, '"removed":')), [latest, latest, latest]);
+});
+test('direct file links fall back to the releases page when the metadata names another release', () => {
+  assert.deepEqual(runSiteScript(change(/("softwareVersion"\s*:\s*")[^"]+/, `$1${next}`)), [latest, latest, latest]);
 });
 test('inert hosting plan names the canonical-routing and release authorities', async () => {
   const { existsSync } = await import('node:fs');
