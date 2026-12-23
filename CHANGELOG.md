@@ -63,6 +63,11 @@ where practical.
 
 ### Added
 
+- The project site and README name the exact v0.2.0 archive for x64 and ARM64, say where
+  to read the Windows system type, separate portable use from the scripted per-user
+  install and describe the first launch. The site release check now fails on an asset
+  name the packaging scripts would not produce (#158).
+
 - Policy-priority regression tests cover all 36 simultaneous-condition pairs, including
   manual pause, and expiry with every safeguard active during indefinite pause or snooze.
 
