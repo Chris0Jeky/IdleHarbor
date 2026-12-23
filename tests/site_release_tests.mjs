@@ -65,6 +65,19 @@ test('site and README download names match the packaging scripts', () => {
   assert.equal(validateDownloadNames(html, version), version);
   assert.match(validateDownloadNames(readme), /^\d+\.\d+\.\d+$/);
 });
+// The name check alone would pass if the two links were swapped, so tie each link to the words a visitor chooses by.
+const architectureLinks = {
+  site: /based processor<\/q>\.<\/p>\s*<p><a [^>]*href="([^"]+)"[^>]*>Download for (x64|ARM64)<\/a>/g,
+  README: /^\| 64-bit operating system, (x64|ARM)-based processor[^|]*\| \[`[^`]+`\]\(([^)]+)\)/gm,
+};
+for (const [label, page] of [['site', html], ['README', readme]]) {
+  test(`each ${label} architecture links its own archive`, () => {
+    const own = label === 'site' ? version : validateDownloadNames(page);
+    const found = Object.fromEntries([...page.matchAll(architectureLinks[label])].map(([, a, b]) => label === 'site' ? [b, a] : [a, b]));
+    const base = `https://github.com/Chris0Jeky/IdleHarbor/releases/download/v${own}/IdleHarbor-${own}-windows-`;
+    assert.deepEqual(found, { x64: `${base}x64-portable.zip`, [label === 'site' ? 'ARM64' : 'ARM']: `${base}arm64-portable.zip` });
+  });
+}
 // A release bumps the README before the site, so each page is checked against its own version.
 for (const [label, page] of [['site', html], ['README', readme], ['README of the next release', readme.replaceAll(version, next)]]) {
   const own = label === 'site' ? version : validateDownloadNames(page);

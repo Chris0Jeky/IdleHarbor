@@ -385,13 +385,13 @@ footer.site ul { list-style: none; padding: 0; display: flex; gap: 18px; flex-wr
 
     <h3>2. Check the file before you run it</h3>
     <p>
+      Do this before you extract it: the checksums are for the ZIP files, not the program inside.
       In PowerShell, in the folder that holds the ZIP, run the first line below. The result must
       match the line in <code>SHA256SUMS.txt</code> that ends in your file name (capital letters do
       not matter). On ARM64, use the arm64 file name. The second line is optional and needs the
       GitHub CLI: it checks GitHub's record of the build that made the file.
     </p>
-    <pre><code># Hash the ZIP before extracting it: SHA256SUMS.txt lists the archives, not the executable.
-Get-FileHash .\IdleHarbor-0.2.0-windows-x64-portable.zip -Algorithm SHA256
+    <pre><code>Get-FileHash .\IdleHarbor-0.2.0-windows-x64-portable.zip -Algorithm SHA256
 gh attestation verify .\IdleHarbor-0.2.0-windows-x64-portable.zip --repo Chris0Jeky/IdleHarbor</code></pre>
 
     <h3>3. Run it portable, or install it</h3>
