@@ -205,6 +205,14 @@ details {
 details summary { cursor: pointer; font-weight: 600; }
 details p { color: var(--muted); margin: 10px 0 0; }
 
+#download h3 { margin: 34px 0 6px; font-size: 19px; }
+#download .grid { margin-top: 14px; }
+#download .card { min-width: 0; }
+#download .card h4 { margin: 0 0 8px; font-size: 17px; }
+#download .card p + p, #download .card ol { margin: 12px 0 0; }
+#download .card ol { padding-left: 20px; color: var(--muted); font-size: 15px; }
+#download code { overflow-wrap: anywhere; }
+
 footer.site { border-top: 1px solid var(--line); padding: 32px 0 56px; color: var(--muted); font-size: 15px; }
 footer.site a { color: var(--muted); }
 footer.site ul { list-style: none; padding: 0; display: flex; gap: 18px; flex-wrap: wrap; margin: 0 0 16px; }
@@ -345,26 +353,94 @@ footer.site ul { list-style: none; padding: 0; display: flex; gap: 18px; flex-wr
   <div class="wrap">
     <h2>Download</h2>
     <p>
-      The GitHub release page is the only supported download. Take the archive that matches your PC
-      &mdash; <strong>x64</strong> for most Windows PCs, <strong>ARM64</strong> for Windows on Arm
-      &mdash; then verify it against the published <code>SHA256SUMS.txt</code> before running it.
+      GitHub releases are the only supported download. The two files below belong to the same
+      release, <strong>v0.2.0</strong>.
     </p>
-    <div class="cta" style="margin-top:22px">
-      <a class="btn btn-primary" href="https://github.com/Chris0Jeky/IdleHarbor/releases/latest" data-download-asset="release-page">Latest release on GitHub</a>
+
+    <h3>1. Pick the file for your PC</h3>
+    <p>
+      Open <strong>Settings &gt; System &gt; About</strong> and read the line called
+      <strong>System type</strong>.
+    </p>
+    <div class="grid">
+      <div class="card">
+        <h4>x64 (most PCs)</h4>
+        <p>It says <q>64-bit operating system, x64-based processor</q>.</p>
+        <p><a class="btn btn-primary" href="https://github.com/Chris0Jeky/IdleHarbor/releases/download/v0.2.0/IdleHarbor-0.2.0-windows-x64-portable.zip" data-release-file>Download for x64</a></p>
+        <p><code>IdleHarbor-0.2.0-windows-x64-portable.zip</code></p>
+      </div>
+      <div class="card">
+        <h4>ARM64</h4>
+        <p>It says <q>64-bit operating system, ARM-based processor</q>.</p>
+        <p><a class="btn btn-primary" href="https://github.com/Chris0Jeky/IdleHarbor/releases/download/v0.2.0/IdleHarbor-0.2.0-windows-arm64-portable.zip" data-release-file>Download for ARM64</a></p>
+        <p><code>IdleHarbor-0.2.0-windows-arm64-portable.zip</code></p>
+      </div>
+    </div>
+    <p>There is no 32-bit download.</p>
+    <div class="cta">
+      <a class="btn btn-ghost" href="https://github.com/Chris0Jeky/IdleHarbor/releases/download/v0.2.0/SHA256SUMS.txt" data-release-file>Checksums (SHA256SUMS.txt)</a>
+      <a class="btn btn-ghost" href="https://github.com/Chris0Jeky/IdleHarbor/releases/latest" data-download-asset="release-page">Latest release on GitHub</a>
       <a class="btn btn-ghost" href="https://github.com/Chris0Jeky/IdleHarbor/blob/main/docs/USER_GUIDE.md">Read the user guide</a>
     </div>
-    <p style="margin-top:22px">
-      Every release publishes SHA-256 checksums, an SPDX 2.3 SBOM for each executable, and GitHub
-      build provenance attestations. Releases are <strong>not</strong> Authenticode-signed, so
-      Windows will report no publisher &mdash; check the hash and the attestation instead:
+
+    <h3>2. Check the file before you run it</h3>
+    <p>
+      In PowerShell, in the folder that holds the ZIP, run the first line below. The result must
+      match the line in <code>SHA256SUMS.txt</code> that ends in your file name (capital letters do
+      not matter). On ARM64, use the arm64 file name. The second line is optional and needs the
+      GitHub CLI: it checks GitHub's record of the build that made the file.
     </p>
     <pre><code># Hash the ZIP before extracting it: SHA256SUMS.txt lists the archives, not the executable.
 Get-FileHash .\IdleHarbor-0.2.0-windows-x64-portable.zip -Algorithm SHA256
 gh attestation verify .\IdleHarbor-0.2.0-windows-x64-portable.zip --repo Chris0Jeky/IdleHarbor</code></pre>
+
+    <h3>3. Run it portable, or install it</h3>
+    <p>There is no separate setup program. Both ways start from the same ZIP.</p>
+    <div class="grid">
+      <div class="card">
+        <h4>Portable (start here)</h4>
+        <ol>
+          <li>Right-click the ZIP and choose <strong>Extract All</strong>.</li>
+          <li>Open the folder inside the extracted folder.</li>
+          <li>Double-click <code>IdleHarbor.exe</code>.</li>
+        </ol>
+        <p>Nothing is installed and nothing is set to start with Windows.</p>
+      </div>
+      <div class="card">
+        <h4>Installed for your account</h4>
+        <ol>
+          <li>Extract the ZIP the same way.</li>
+          <li>Open a terminal in the folder that holds <code>install.cmd</code>.</li>
+          <li>Run <code>.\install.cmd -NoLaunch</code></li>
+        </ol>
+        <p>
+          This copies IdleHarbor to <code>%LOCALAPPDATA%\Programs\IdleHarbor</code> and adds a Start
+          menu entry, without administrator rights or a startup entry. Without
+          <code>-NoLaunch</code> it also starts a session in the notification area.
+        </p>
+        <p>
+          With Windows' default PowerShell settings the script is refused (<q>running scripts is
+          disabled on this system</q> or <q>is not digitally signed</q>). If you see that, use the
+          portable way: it is the same program.
+        </p>
+      </div>
+    </div>
+
+    <h3>What the first launch looks like</h3>
     <p>
-      Package managers: a WinGet submission is waiting on upstream moderation, and a reviewed
-      Chocolatey package source is in the repository but not yet published. Until one of those is
-      accepted, use the GitHub release page.
+      IdleHarbor is <strong>not</strong> Authenticode-signed, so Windows reports no publisher and may
+      show <q>Windows protected your PC</q>. If the checksum matched, choose <strong>More
+      info</strong>, then <strong>Run anyway</strong>.
+    </p>
+    <p>
+      The settings window then opens with the status <strong>Stopped: ready</strong>, and an icon
+      appears in the notification area. No session runs until you press <strong>Start</strong>.
+      Settings you save go to <code>%LOCALAPPDATA%\IdleHarbor\settings.ini</code>; start it with
+      <code>--portable</code> to keep them beside the program.
+    </p>
+    <p>
+      Package managers: WinGet still serves the older 0.1.0, and a reviewed Chocolatey package
+      source is in the repository but not yet published. For 0.2.0, use the GitHub release.
     </p>
   </div>
 </section>

@@ -34,9 +34,21 @@
     } catch (_) { /* the SDK never throws, but the page must not depend on that */ }
   }
 
+  // A direct file link must belong to the release the page advertises. If that metadata is missing
+  // or names another release, send the visitor to the releases page instead.
+  function guardFileLinks(doc, version) {
+    var files = doc.querySelectorAll('a[data-release-file]');
+    for (var i = 0; i < files.length; i += 1) {
+      if (version === 'unknown' || String(files[i].getAttribute('href')).indexOf('/releases/download/' + version + '/') === -1) {
+        files[i].setAttribute('href', 'https://github.com/Chris0Jeky/IdleHarbor/releases/latest');
+      }
+    }
+  }
+
   function install(win) {
     var doc = win.document;
     var version = releaseTag(doc);
+    guardFileLinks(doc, version);
     var links = doc.querySelectorAll('a[data-download-asset]');
     for (var i = 0; i < links.length; i += 1) {
       (function (link) {
